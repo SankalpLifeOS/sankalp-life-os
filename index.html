@@ -1,0 +1,363 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>SANKALP OS</title>
+<style>
+:root{--bg:#101827;--panel:#1c293b;--text:#f4f6fb;--muted:#9eacc0;--accent:#70a5ff;--line:#34445a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{padding:22px 18px;background:#172438;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:23px;letter-spacing:1px}
+header p{margin:6px 0 0;color:var(--muted);font-size:12px}
+nav{display:flex;overflow-x:auto;gap:8px;padding:12px;background:#142033;position:sticky;top:76px;z-index:4}
+nav button{white-space:nowrap;background:var(--panel);color:white;border:1px solid var(--line);padding:11px 14px;border-radius:9px}
+nav button.active{background:#326bc4;border-color:#326bc4}
+main{max-width:850px;margin:auto;padding:16px}
+section{display:none}
+section.active{display:block}
+h2{font-size:21px}
+h3{font-size:16px}
+.card{background:var(--panel);padding:16px;border:1px solid var(--line);border-radius:14px;margin:12px 0}
+.muted{color:var(--muted);font-size:13px}
+input,textarea,select{width:100%;padding:12px;background:#111d2e;color:white;border:1px solid var(--line);border-radius:8px;margin:6px 0 12px;font-size:14px}
+input[type=checkbox]{width:auto;margin:0 6px 0 0}
+input[type=file]{padding:9px}
+button{cursor:pointer}
+.action{background:#3477d9;color:white;border:0;border-radius:8px;padding:11px 15px;margin:4px 3px 4px 0}
+.danger{background:#a43c49}
+.secondary{background:#34445a;color:white;border:0;border-radius:8px;padding:10px 13px;margin:4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:#233650;border-radius:12px;padding:15px}
+.stat strong{display:block;font-size:25px;margin-top:8px}
+.days{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}
+.days label{background:#111d2e;padding:10px;border-radius:8px;font-size:14px}
+.exercise{display:flex;gap:12px;align-items:flex-start}
+.exercise img{width:100px;height:100px;object-fit:cover;border-radius:10px;background:#34445a}
+.exercise-info{flex:1;min-width:0}
+.exercise-info p{margin:5px 0;color:var(--muted);font-size:13px}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+.timer{text-align:center;font-size:48px;font-weight:bold;margin:20px}
+.empty{text-align:center;color:var(--muted);padding:22px}
+small{color:var(--muted)}
+@media(max-width:450px){.grid{grid-template-columns:1fr 1fr}.exercise img{width:82px;height:82px}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>SANKALP OS</h1>
+<p>Your Complete Personal Life Management System</p>
+</header>
+
+<nav>
+<button class="active" onclick="showTab('home',this)">Home</button>
+<button onclick="showTab('planner',this)">Planner</button>
+<button onclick="showTab('workout',this)">Workout</button>
+<button onclick="showTab('diet',this)">Diet</button>
+<button onclick="showTab('focus',this)">Focus Timer</button>
+</nav>
+
+<main>
+
+<section id="home" class="active">
+<h2>Welcome to SANKALP OS</h2>
+<p class="muted" id="today"></p>
+<div class="grid">
+<div class="stat">Today's Tasks<strong id="taskCount">0</strong></div>
+<div class="stat">Exercises<strong id="exerciseCount">0</strong></div>
+</div>
+<div class="card">
+<h3>Today's Schedule</h3>
+<div id="homeTasks" class="empty">अभी कोई काम नहीं जोड़ा गया है।</div>
+</div>
+<div class="card">
+<h3>Quick Actions</h3>
+<button class="action" onclick="showTab('planner')">+ Add Task</button>
+<button class="action" onclick="showTab('workout')">+ Add Exercise</button>
+<button class="action" onclick="showTab('focus')">Start Focus</button>
+</div>
+</section>
+
+<section id="planner">
+<h2>Daily Planner</h2>
+<div class="card">
+<h3>नया काम जोड़ें</h3>
+<label>काम का नाम</label>
+<input id="taskName" placeholder="जैसे Physics Lecture">
+<label>समय</label>
+<input id="taskTime" type="time">
+<label>दिन</label>
+<select id="taskDay">
+<option value="all">हर दिन</option>
+<option>Sunday</option><option>Monday</option>
+<option>Tuesday</option><option>Wednesday</option>
+<option>Thursday</option><option>Friday</option><option>Saturday</option>
+</select>
+<button class="action" onclick="addTask()">Save Task</button>
+</div>
+<div class="card">
+<h3>मेरे काम</h3>
+<div id="taskList"></div>
+</div>
+</section>
+
+<section id="workout">
+<h2>Fitness Center</h2>
+<p class="muted">अपना Exercise प्लान और साप्ताहिक रूटीन खुद बनाओ।</p>
+<div class="card">
+<h3 id="exerciseFormTitle">नई Exercise जोड़ें</h3>
+<label>Exercise का नाम</label>
+<input id="exName" placeholder="जैसे Push Ups">
+<label>Exercise की फोटो (Gallery या Camera)</label>
+<input id="exPhoto" type="file" accept="image/*" capture="environment">
+<label>Exercise कैसे करनी है?</label>
+<textarea id="exNotes" rows="3" placeholder="अपना तरीका और निर्देश लिखें"></textarea>
+<div class="grid">
+<div><label>Sets</label><input id="exSets" type="number" min="1" placeholder="3"></div>
+<div><label>Reps</label><input id="exReps" type="text" placeholder="10"></div>
+</div>
+<label>Rest Time (सेकंड)</label>
+<input id="exRest" type="number" min="0" placeholder="60">
+<h3>किस-किस दिन करनी है?</h3>
+<div class="days">
+<label><input type="checkbox" name="exDay" value="Sunday"> Sunday</label>
+<label><input type="checkbox" name="exDay" value="Monday"> Monday</label>
+<label><input type="checkbox" name="exDay" value="Tuesday"> Tuesday</label>
+<label><input type="checkbox" name="exDay" value="Wednesday"> Wednesday</label>
+<label><input type="checkbox" name="exDay" value="Thursday"> Thursday</label>
+<label><input type="checkbox" name="exDay" value="Friday"> Friday</label>
+<label><input type="checkbox" name="exDay" value="Saturday"> Saturday</label>
+</div>
+<label><input id="repeatSaturday" type="checkbox"> शनिवार को इस Exercise को भी दोहराना है</label>
+<p class="muted">शनिवार का विकल्प चुनने पर Exercise शनिवार की सूची में भी दिखाई देगी।</p>
+<button class="action" onclick="saveExercise()">Save Exercise</button>
+<button class="secondary" onclick="resetExercise()">Clear</button>
+<input type="hidden" id="editId">
+</div>
+<div class="card">
+<h3>Weekly Exercise Schedule</h3>
+<div id="exerciseList"></div>
+</div>
+</section>
+
+<section id="diet">
+<h2>Diet Center</h2>
+<div class="card">
+<h3>आज का भोजन रिकॉर्ड</h3>
+<label>भोजन का नाम</label>
+<input id="foodName" placeholder="जैसे दूध, रोटी, दाल">
+<label>किस समय?</label>
+<select id="foodTime">
+<option>Breakfast</option><option>Lunch</option>
+<option>Evening</option><option>Dinner</option>
+</select>
+<label>मात्रा / विवरण</label>
+<input id="foodAmount" placeholder="जैसे 250 ml या 2 रोटी">
+<button class="action" onclick="addFood()">भोजन जोड़ें</button>
+</div>
+<div class="card">
+<h3>भोजन सूची</h3>
+<div id="foodList"></div>
+</div>
+</section>
+
+<section id="focus">
+<h2>Study Focus Timer</h2>
+<div class="card">
+<div class="timer" id="timer">25:00</div>
+<label>Timer (मिनट)</label>
+<input type="number" id="minutes" value="25" min="1">
+<div style="text-align:center">
+<button class="action" onclick="startTimer()">Start</button>
+<button class="secondary" onclick="pauseTimer()">Pause</button>
+<button class="secondary" onclick="resetTimer()">Reset</button>
+</div>
+<p class="muted" style="text-align:center">Timer चलने के दौरान ऐप खुला रखें।</p>
+</div>
+</section>
+
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const getData=(key)=>{try{return JSON.parse(localStorage.getItem(key)||"[]")}catch(e){return []}};
+const saveData=(key,data)=>localStorage.setItem(key,JSON.stringify(data));
+
+let tasks=getData("sankalp_tasks");
+let exercises=getData("sankalp_exercises");
+let foods=getData("sankalp_foods");
+let timerSeconds=1500;
+let timerInterval=null;
+let editingId=null;
+
+const dayNames=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const todayName=dayNames[new Date().getDay()];
+
+$("today").textContent=new Date().toLocaleDateString("hi-IN",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+
+function showTab(id,btn){
+ document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
+ $(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ updateHome();
+}
+
+function addTask(){
+ const name=$("taskName").value.trim();
+ if(!name)return alert("काम का नाम लिखो");
+ tasks.push({id:Date.now(),name,time:$("taskTime").value,day:$("taskDay").value,done:false});
+ saveData("sankalp_tasks",tasks);
+ $("taskName").value="";
+ $("taskTime").value="";
+ renderTasks();
+}
+
+function renderTasks(){
+ $("taskList").innerHTML=tasks.length?tasks.map(t=>`
+ <div class="card">
+ <label><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask(${t.id})">${escapeHTML(t.name)}</label>
+ <p class="muted">${t.time||"समय तय नहीं"} · ${t.day==="all"?"हर दिन":t.day}</p>
+ <button class="secondary danger" onclick="deleteTask(${t.id})">Delete</button>
+ </div>`).join(""):'<div class="empty">अभी कोई काम नहीं है।</div>';
+ updateHome();
+}
+function toggleTask(id){tasks=tasks.map(t=>t.id===id?{...t,done:!t.done}:t);saveData("sankalp_tasks",tasks);renderTasks()}
+function deleteTask(id){tasks=tasks.filter(t=>t.id!==id);saveData("sankalp_tasks",tasks);renderTasks()}
+
+function saveExercise(){
+ const name=$("exName").value.trim();
+ if(!name)return alert("Exercise का नाम लिखो");
+ const days=[...document.querySelectorAll('input[name="exDay"]:checked')].map(x=>x.value);
+ if($("repeatSaturday").checked&&!days.includes("Saturday"))days.push("Saturday");
+ if(days.length===0)return alert("कम से कम एक दिन चुनो");
+ const existing=exercises.find(x=>x.id===Number($("editId").value));
+ const file=$("exPhoto").files[0];
+ const finish=(photo)=>{
+  const item={id:existing?existing.id:Date.now(),name,photo:photo||(existing?existing.photo:""),notes:$("exNotes").value,sets:$("exSets").value,reps:$("exReps").value,rest:$("exRest").value,days:[...new Set(days)]};
+  if(existing)exercises=exercises.map(x=>x.id===item.id?item:x);
+  else exercises.push(item);
+  saveData("sankalp_exercises",exercises);
+  resetExercise();
+  renderExercises();
+ };
+ if(file){
+  if(file.size>8*1024*1024)return alert("कृपया 8 MB से छोटी फोटो चुनें।");
+  const reader=new FileReader();
+  reader.onload=e=>{
+   const img=new Image();
+   img.onload=()=>{
+    const canvas=document.createElement("canvas");
+    const scale=Math.min(700/img.width,700/img.height,1);
+    canvas.width=img.width*scale;canvas.height=img.height*scale;
+    canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+    finish(canvas.toDataURL("image/jpeg",0.75));
+   };
+   img.onerror=()=>finish(e.target.result);
+   img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+ }else finish("");
+}
+
+function resetExercise(){
+ ["exName","exNotes","exSets","exReps","exRest","editId"].forEach(id=>$(id).value="");
+ $("exPhoto").value="";
+ $("repeatSaturday").checked=false;
+ document.querySelectorAll('input[name="exDay"]').forEach(x=>x.checked=false);
+ $("exerciseFormTitle").textContent="नई Exercise जोड़ें";
+}
+
+function editExercise(id){
+ const x=exercises.find(e=>e.id===id);if(!x)return;
+ $("exName").value=x.name;$("exNotes").value=x.notes||"";
+ $("exSets").value=x.sets||"";$("exReps").value=x.reps||"";
+ $("exRest").value=x.rest||"";$("editId").value=x.id;
+ document.querySelectorAll('input[name="exDay"]').forEach(d=>d.checked=x.days.includes(d.value));
+ $("repeatSaturday").checked=x.days.includes("Saturday");
+ $("exerciseFormTitle").textContent="Exercise Edit करें";
+ $("workout").scrollIntoView({behavior:"smooth"});
+}
+
+function deleteExercise(id){
+ if(!confirm("यह Exercise हटानी है?"))return;
+ exercises=exercises.filter(x=>x.id!==id);
+ saveData("sankalp_exercises",exercises);renderExercises();
+}
+
+function renderExercises(){
+ $("exerciseList").innerHTML=dayNames.map(day=>{
+ const list=exercises.filter(x=>x.days.includes(day));
+ return `<div class="card"><h3>${day} (${list.length})</h3>
+ ${list.length?list.map(x=>`
+ <div class="exercise">
+ ${x.photo?`<img src="${x.photo}" alt="Exercise photo">`:`<div class="exercise-image"></div>`}
+ <div class="exercise-info">
+ <strong>${escapeHTML(x.name)}</strong>
+ <p>${escapeHTML(x.notes||"कोई निर्देश नहीं")}</p>
+ <p>Sets: ${escapeHTML(x.sets||"-")} · Reps: ${escapeHTML(x.reps||"-")} · Rest: ${escapeHTML(x.rest||"-")} sec</p>
+ <button class="secondary" onclick="editExercise(${x.id})">Edit</button>
+ <button class="secondary danger" onclick="deleteExercise(${x.id})">Delete</button>
+ </div></div><hr>`).join(""):'<p class="muted">इस दिन कोई Exercise नहीं जोड़ी गई।</p>'}
+ </div>`;
+ }).join("");
+ updateHome();
+}
+
+function addFood(){
+ const name=$("foodName").value.trim();
+ if(!name)return alert("भोजन का नाम लिखो");
+ foods.push({id:Date.now(),name,time:$("foodTime").value,amount:$("foodAmount").value});
+ saveData("sankalp_foods",foods);
+ $("foodName").value="";$("foodAmount").value="";
+ renderFoods();
+}
+function renderFoods(){
+ $("foodList").innerHTML=foods.length?foods.map(f=>`
+ <div class="card"><strong>${escapeHTML(f.name)}</strong>
+ <p class="muted">${escapeHTML(f.time)} · ${escapeHTML(f.amount||"मात्रा नहीं लिखी")}</p>
+ <button class="secondary danger" onclick="deleteFood(${f.id})">Delete</button></div>`).join(""):'<div class="empty">अभी भोजन रिकॉर्ड नहीं है।</div>';
+}
+function deleteFood(id){foods=foods.filter(f=>f.id!==id);saveData("sankalp_foods",foods);renderFoods()}
+
+function escapeHTML(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function updateHome(){
+ $("taskCount").textContent=tasks.filter(t=>!t.done&&(t.day==="all"||t.day===todayName)).length;
+ $("exerciseCount").textContent=exercises.filter(x=>x.days.includes(todayName)).length;
+ const todayTasks=tasks.filter(t=>t.day==="all"||t.day===todayName);
+ $("homeTasks").innerHTML=todayTasks.length?todayTasks.map(t=>`
+ <p>${t.done?"✓":"○"} ${escapeHTML(t.time||"")} ${escapeHTML(t.name)}</p>`).join(""):"आज के लिए कोई काम नहीं जोड़ा गया।";
+}
+
+function updateTimer(){
+ const m=Math.floor(timerSeconds/60),s=timerSeconds%60;
+ $("timer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+function startTimer(){
+ if(timerInterval)return;
+ if(timerSeconds<=0)timerSeconds=Math.max(1,Number($("minutes").value)||25)*60;
+ timerInterval=setInterval(()=>{
+  if(timerSeconds>0){timerSeconds--;updateTimer()}
+  else{clearInterval(timerInterval);timerInterval=null;alert("Focus Session पूरा हुआ!")}
+ },1000);
+}
+function pauseTimer(){clearInterval(timerInterval);timerInterval=null}
+function resetTimer(){
+ pauseTimer();timerSeconds=Math.max(1,Number($("minutes").value)||25)*60;updateTimer();
+}
+
+renderTasks();
+renderExercises();
+renderFoods();
+updateTimer();
+updateHome();
+</script>
+</body>
+</html>
